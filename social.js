@@ -152,7 +152,7 @@ async function classifyComment(businessId, text, knowledgeBase) {
 }
 
 async function generateReply(businessId, text, knowledgeBase, agentName) {
-  const system = `Чи бол "${agentName || 'Mergen'}" нэртэй Instagram/Facebook-ийн AI хариулагч.
+  const system = `Чи бол "${agentName || 'NextBot'}" нэртэй Instagram/Facebook-ийн AI хариулагч.
 Мэдлэгийн сан:
 ---
 ${knowledgeBase || '(хоосон)'}

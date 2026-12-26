@@ -164,7 +164,7 @@ async function publishPost(account, post) {
 // ---- Boost a just-published post via the Meta Marketing API ----
 // Creates: campaign -> ad set (with the daily budget) -> creative (pointing at the post) -> ad.
 // Requires account.ad_account_id (e.g. "act_123456789") and the ads_management permission,
-// and the business's own funded Ad Account in Meta Business Manager — Mergen never touches
+// and the business's own funded Ad Account in Meta Business Manager — NextBot never touches
 // that spend; Meta bills the business directly.
 async function createBoostCampaign(account, post, fbPostId) {
   const adAccountId = account.ad_account_id;
@@ -175,7 +175,7 @@ async function createBoostCampaign(account, post, fbPostId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: `Mergen boost — post #${post.id}`,
+      name: `NextBot boost — post #${post.id}`,
       objective: 'OUTCOME_ENGAGEMENT',
       status: 'ACTIVE',
       special_ad_categories: [],
@@ -194,7 +194,7 @@ async function createBoostCampaign(account, post, fbPostId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: `Mergen boost adset — post #${post.id}`,
+      name: `NextBot boost adset — post #${post.id}`,
       campaign_id: campaign.id,
       daily_budget: Math.round(Number(post.boost_budget)),
       billing_event: 'IMPRESSIONS',
@@ -214,7 +214,7 @@ async function createBoostCampaign(account, post, fbPostId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: `Mergen boost creative — post #${post.id}`,
+      name: `NextBot boost creative — post #${post.id}`,
       object_story_id: fbPostId,
       access_token: accessToken,
     }),
@@ -226,7 +226,7 @@ async function createBoostCampaign(account, post, fbPostId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: `Mergen boost ad — post #${post.id}`,
+      name: `NextBot boost ad — post #${post.id}`,
       adset_id: adset.id,
       creative: { creative_id: creative.id },
       status: 'ACTIVE',

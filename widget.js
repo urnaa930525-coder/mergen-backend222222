@@ -2,7 +2,7 @@
   var script = document.currentScript;
   var widgetKey = script.getAttribute('data-widget-key');
   var apiBase = script.getAttribute('data-api-base') || (script.src.split('/widget.js')[0]);
-  if (!widgetKey) { console.error('Mergen widget: data-widget-key шаардлагатай'); return; }
+  if (!widgetKey) { console.error('NextBot widget: data-widget-key шаардлагатай'); return; }
 
   // localStorage can throw (Safari private mode, blocked third-party storage, sandboxed iframes) —
   // never let that take the whole widget down; fall back to an in-memory session id.
@@ -28,7 +28,7 @@
   var header = document.createElement('div');
   header.style.cssText = 'background:#111;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;';
   var headerTitle = document.createElement('div');
-  headerTitle.textContent = 'Mergen AI';
+  headerTitle.textContent = 'NextBot AI';
   headerTitle.style.cssText = 'font-weight:600;';
   var tabRow = document.createElement('div');
   tabRow.style.cssText = 'display:flex;gap:6px;';

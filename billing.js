@@ -47,7 +47,7 @@ router.post('/create-invoice', requireAuth, requireOwner, async (req, res) => {
     const callbackUrl = `${getBaseUrl(req)}/api/billing/webhook`;
     const qpayInvoice = await createInvoice({
       amount: amountDue,
-      description: `Mergen ${planInfo.label} багц - 1 сар${creditApplied > 0 ? ` (${creditApplied.toLocaleString()}₮ credit хассан)` : ''}`,
+      description: `NextBot ${planInfo.label} багц - 1 сар${creditApplied > 0 ? ` (${creditApplied.toLocaleString()}₮ credit хассан)` : ''}`,
       senderInvoiceNo,
       callbackUrl,
     });

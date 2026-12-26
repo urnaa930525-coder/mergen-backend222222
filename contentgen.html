@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Пост зураг үүсгэгч — Mergen</title>
+<title>Пост зураг үүсгэгч — NextBot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Fraunces:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@
 <header class="top">
   <div class="logo">
     <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#cfa24d" stroke-width="1.6"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#3fada3" stroke-width="1.6"/><circle cx="12" cy="12" r="1.8" fill="#c1573c"/></svg>
-    Mergen
+    NextBot
   </div>
   <a class="back" href="/">← Нүүр хуудас</a>
 </header>
@@ -182,7 +182,7 @@
     // small watermark
     ctx.font = '600 22px Inter, sans-serif';
     ctx.globalAlpha = 0.55;
-    ctx.fillText('Mergen AI-аар үүсгэсэн', W / 2, H - 50);
+    ctx.fillText('NextBot AI-аар үүсгэсэн', W / 2, H - 50);
     ctx.globalAlpha = 1;
   }
 
@@ -217,7 +217,7 @@
   function downloadImage() {
     const canvas = document.getElementById('posterCanvas');
     const link = document.createElement('a');
-    link.download = 'mergen-post.png';
+    link.download = 'nextbot-post.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
