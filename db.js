@@ -18,21 +18,21 @@ const PLANS = {
     max_agents: 1,
     price: 49900,
     token_limit: 300000,
-    features: ['chat', 'comments', 'trollguard', 'site_builder'],
+    features: ['chat', 'comments', 'trollguard'],
   },
   business: {
     label: 'Business',
     max_agents: 3,
     price: 129900,
     token_limit: 1200000,
-    features: ['chat', 'comments', 'trollguard', 'site_builder', 'orders', 'marketing', 'analytics'],
+    features: ['chat', 'comments', 'trollguard', 'orders', 'marketing', 'analytics'],
   },
   enterprise: {
     label: 'Enterprise',
     max_agents: 10,
     price: 349900,
     token_limit: 5000000,
-    features: ['chat', 'comments', 'trollguard', 'site_builder', 'orders', 'marketing', 'analytics', 'crm'],
+    features: ['chat', 'comments', 'trollguard', 'orders', 'marketing', 'analytics', 'crm'],
   },
 };
 
