@@ -110,6 +110,13 @@ async function initDb() {
   `);
   await pool.query(`ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS page_name TEXT;`);
   await pool.query(`ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS ad_account_id TEXT;`);
+  await pool.query(`ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS dm_reply_enabled BOOLEAN DEFAULT false;`);
+  await pool.query(`ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS webhook_fields TEXT;`);
+  await pool.query(`ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS connected_at TIMESTAMP;`);
+  // The bot stays quiet in a chat for a while after a person from the business has replied there.
+  await pool.query(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS paused_until TIMESTAMP;`);
+  // Meta can deliver one event several times: each id is handled once.
+  await pool.query(`CREATE TABLE IF NOT EXISTS meta_events (id TEXT PRIMARY KEY, created_at TIMESTAMP DEFAULT NOW());`);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS comment_logs (

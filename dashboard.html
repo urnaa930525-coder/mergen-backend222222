@@ -175,8 +175,8 @@
     </div>
 
     <div class="card">
-      <h3>Коммент автоматжуулалт + TrollGuard</h3>
-      <p style="color:#aaa;font-size:14px;">Facebook Page-ээ нэг товчоор холбоод, коммент автоматжуулалтаа асаана уу.</p>
+      <h3>Facebook, Instagram: коммент ба чат</h3>
+      <p style="color:#aaa;font-size:14px;">Facebook Page-ээ нэг товчоор холбоод, коммент, чатын автомат хариултаа асаана уу. Instagram-д хариулахын тулд Professional бүртгэлээ эхлээд Page-тэйгээ холбосон байх ёстой.</p>
 
       <div id="socialNotConnected">
         <button onclick="connectFacebook()">📘 Facebook-аар холбох</button>
@@ -198,6 +198,7 @@
       <div id="socialConnected" class="hidden">
         <div class="msg ok" style="display:inline-block;">✓ Холбогдсон: <strong id="connectedPageName"></strong></div>
         <button class="secondary" onclick="connectFacebook()" style="margin-left:8px;">Дахин холбох / өөр Page сонгох</button>
+        <div id="webhookStatus" style="margin-top:10px;font-size:13px;color:#ccc;"></div>
         <div id="adAccountStatus" style="margin-top:8px;font-size:12px;"></div>
       </div>
 
@@ -210,12 +211,17 @@
           <input type="checkbox" id="autoReplyEnabled" style="width:auto;" onchange="saveSocialSettings()" />
           Коммент автомат хариулт асаах
         </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;">
+          <input type="checkbox" id="dmReplyEnabled" style="width:auto;" onchange="saveSocialSettings()" />
+          Чатад автомат хариулт асаах (Messenger, Instagram)
+        </label>
+        <p style="color:#999;font-size:12px;margin-top:8px;">Та чатад өөрөө хариулбал бот тэр хүнд 3 цагийн турш хариулахгүй. Асаахаасаа өмнө мэдлэгийн сангаа бөглөөрэй.</p>
       </div>
     </div>
 
     <div class="card" id="marketingCard">
       <h3>Маркетинг автоматжуулалт</h3>
-      <p style="color:#aaa;font-size:14px;">Пост товлож, SMS мэдэгдэл илгээ. Пост нийтлэхийн тулд дээрх "Коммент автоматжуулалт" хэсэгт Facebook Page-ээ холбосон байх шаардлагатай.</p>
+      <p style="color:#aaa;font-size:14px;">Пост товлож, SMS мэдэгдэл илгээ. Пост нийтлэхийн тулд дээрх "Facebook, Instagram" хэсэгт Facebook Page-ээ холбосон байх шаардлагатай.</p>
 
       <h4 style="margin:20px 0 6px;font-size:14px;">Пост товлох</h4>
       <div style="margin-bottom:8px;"><a href="/contentgen.html" target="_blank" style="font-size:12px;color:#cfa24d;">Зурган пост хэрэгтэй юу? AI-аар үүсгэх →</a></div>
@@ -644,6 +650,11 @@
       document.getElementById('igBusinessId').value = data.account.ig_business_id || '';
       document.getElementById('trollguardEnabled').checked = data.account.trollguard_enabled;
       document.getElementById('autoReplyEnabled').checked = data.account.auto_reply_enabled;
+      document.getElementById('dmReplyEnabled').checked = data.account.dm_reply_enabled;
+      const on = (data.account.webhook_fields || '').split(','), mark = (ok) => (ok ? '✓ ' : '✕ ');
+      document.getElementById('webhookStatus').textContent = on.includes('feed')
+        ? [mark(true) + 'Коммент хүлээн авна', mark(on.includes('messages')) + (on.includes('messages') ? 'Чат хүлээн авна' : 'Чатын эрх олгогдоогүй'), mark(data.account.ig_business_id) + (data.account.ig_business_id ? 'Instagram холбогдсон' : 'Instagram олдсонгүй')].join('   ')
+        : '✕ Коммент, чат хүлээн авах эрх идэвхжээгүй. «Дахин холбох» дарж бүх зөвшөөрлийг олгоно уу.';
       document.getElementById('socialSettings').classList.remove('hidden');
     } else {
       document.getElementById('socialNotConnected').classList.remove('hidden');
@@ -666,7 +677,7 @@
       server_error: 'Серверийн алдаа гарлаа, дахин оролдоно уу.',
     };
     if (params.get('social_connected')) {
-      showMsg('socialMsg', 'Амжилттай холбогдлоо ✓', true);
+      showMsg('socialMsg', params.get('social_warn') ? 'Page холбогдсон ч коммент, чат хүлээн авах эрх идэвхжсэнгүй. Дахин холбож, бүх зөвшөөрлийг олгоно уу.' : 'Амжилттай холбогдлоо ✓', !params.get('social_warn'));
     } else if (params.get('social_error')) {
       showMsg('socialMsg', errorMessages[params.get('social_error')] || 'Алдаа гарлаа', false);
     }
@@ -694,10 +705,11 @@
   async function saveSocialSettings() {
     const trollguard_enabled = document.getElementById('trollguardEnabled').checked;
     const auto_reply_enabled = document.getElementById('autoReplyEnabled').checked;
+    const dm_reply_enabled = document.getElementById('dmReplyEnabled').checked;
     await fetch(API + '/api/social/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ trollguard_enabled, auto_reply_enabled })
+      body: JSON.stringify({ trollguard_enabled, auto_reply_enabled, dm_reply_enabled })
     });
   }
 

@@ -90,7 +90,8 @@ Dashboard дээрх "Багц шинэчлэх" товч дарахад QPay in
 3. Settings → Valid OAuth Redirect URIs хэсэгт нэмнэ: `https://<таны-render-url>/oauth/facebook/callback`
 4. App Dashboard → Settings → Basic хэсгээс **App ID** болон **App Secret**-ээ авна.
 5. Render дээрх Environment tab-д нэмнэ: `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `APP_BASE_URL` (жишээ нь `https://mergen-backend2.onrender.com`).
-6. Webhooks product нэмж, Instagram/Page объект дээр `comments` field-г subscribe хийнэ (Callback URL: `https://<таны-render-url>/api/social/webhook/meta`, Verify token: `.env` дэх `META_VERIFY_TOKEN`).
+6. App-д дараах зөвшөөрлүүдийг нэмнэ (нэг нь дутвал Facebook "Invalid Scopes" гэж холбохгүй): `pages_show_list`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`, `pages_manage_metadata`, `pages_messaging`, `pages_manage_posts`, `business_management`, `instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`, `ads_management`, `ads_read`. Цөөн зөвшөөрлөөр эхлэх бол `META_SCOPES`-д жагсааж бичнэ.
+   Webhook-ийг Page холбох үед код өөрөө тохируулна (`meta.js`). Болохгүй бол гараар: Callback URL `https://<таны-render-url>/api/social/webhook/meta`, Verify token нь `META_VERIFY_TOKEN`; Page: `feed, messages, message_echoes`; Instagram: `comments, messages`. Хүсэлт бүрийг `FACEBOOK_APP_SECRET`-ээр шалгадаг тул энэ утга заавал зөв байх ёстой.
 7. Dashboard дээрх "📘 Facebook-аар холбох" товчийг дарахад хэрэглэгч Facebook руу очиж зөвшөөрөл өгөөд буцаж ирнэ, Page ID/Access Token/Instagram Business ID автоматаар татагдана.
 
 **Анхаар:** зөвхөн өөрийн/тестийн акаунт дээр App Review-гүйгээр ажиллуулж болно (App-аа "Development" горимд байгаа Facebook хэрэглэгчид). Бусад бизнест SaaS байдлаар зарахын тулд Meta-гийн App Review-г давж, `pages_manage_engagement`, `instagram_manage_comments` зэрэг эрхийг production горимд авах шаардлагатай (business verification + review хугацаа ~1-2 долоо хоног).

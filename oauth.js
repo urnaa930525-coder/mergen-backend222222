@@ -4,7 +4,7 @@ const { pool } = require('./db');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
-const GRAPH_VERSION = 'v19.0';
+const { GRAPH_VERSION, connectPage } = require('./meta');
 
 function getBaseUrl(req) {
   return process.env.APP_BASE_URL || `${req.protocol}://${req.get('host')}`;
@@ -37,10 +37,14 @@ router.get('/facebook/connect', (req, res) => {
     'pages_show_list',          // list the Pages the user manages
     'pages_read_engagement',    // read Page content/comments
     'pages_manage_engagement',  // reply to / hide comments (TrollGuard, auto-reply)
+    'pages_manage_metadata',    // switch on comment and message events for the Page
+    'pages_read_user_content',  // read who commented and what
+    'pages_messaging',          // answer Messenger chats
     'pages_manage_posts',       // publish scheduled posts to the Page
     'business_management',      // list Pages owned through a Business Manager
     'instagram_basic',          // read the linked Instagram professional account
     'instagram_manage_comments',// reply to / hide Instagram comments
+    'instagram_manage_messages',// answer Instagram chats
     'ads_management',           // create the boost campaign
     'ads_read',                 // read the user's ad accounts
   ];
@@ -125,8 +129,8 @@ router.get('/facebook/callback', async (req, res) => {
     }
 
     if (pages.length === 1) {
-      await savePageConnection(businessId, pages[0], adAccountId);
-      return res.redirect(`${dashboardUrl}?social_connected=1`);
+      const fields = await connectPage({ businessId, page: pages[0], adAccountId, baseUrl: getBaseUrl(req) });
+      return res.redirect(`${dashboardUrl}?social_connected=1${fields ? '' : '&social_warn=1'}`);
     }
 
     // Multiple pages: show a simple picker so the user chooses which one.
@@ -165,26 +169,15 @@ router.get('/facebook/choose-page', async (req, res) => {
   const page = pending && pending.pages.find((p) => p.id === page_id);
   if (!page) return res.redirect(`${dashboardUrl}?social_error=page_not_found`);
 
-  await savePageConnection(businessId, page, pending.adAccountId);
-  delete global.__mergenPendingPages[businessId];
-  res.redirect(`${dashboardUrl}?social_connected=1`);
-});
-
-async function savePageConnection(businessId, page, adAccountId) {
-  const igId = page.instagram_business_account ? page.instagram_business_account.id : null;
-  const existing = await pool.query('SELECT id FROM social_accounts WHERE business_id = $1', [businessId]);
-  if (existing.rows.length > 0) {
-    await pool.query(
-      `UPDATE social_accounts SET page_id=$1, page_name=$2, ig_business_id=$3, access_token=$4, ad_account_id=$5 WHERE business_id=$6`,
-      [page.id, page.name || null, igId, page.access_token, adAccountId, businessId]
-    );
-  } else {
-    await pool.query(
-      `INSERT INTO social_accounts (business_id, page_id, page_name, ig_business_id, access_token, ad_account_id) VALUES ($1,$2,$3,$4,$5,$6)`,
-      [businessId, page.id, page.name || null, igId, page.access_token, adAccountId]
-    );
+  try {
+    const fields = await connectPage({ businessId, page, adAccountId: pending.adAccountId, baseUrl: getBaseUrl(req) });
+    delete global.__mergenPendingPages[businessId];
+    res.redirect(`${dashboardUrl}?social_connected=1${fields ? '' : '&social_warn=1'}`);
+  } catch (e) {
+    console.error('Page connection error:', e);
+    res.redirect(`${dashboardUrl}?social_error=server_error`);
   }
-}
+});
 
 function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

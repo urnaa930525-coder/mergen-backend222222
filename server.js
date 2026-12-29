@@ -24,7 +24,12 @@ const { renderSiteHtml } = require('./site');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+// The raw body is kept only for Meta's webhook, whose signature is computed over it.
+app.use(express.json({
+  verify: (req, res, buf) => {
+    if (req.originalUrl.startsWith('/api/social/webhook/meta')) req.rawBody = buf;
+  },
+}));
 
 // Static frontend files live in the same flat folder as the server code,
 // so only these specific public-facing files are served (not server.js, db.js, etc).
