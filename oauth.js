@@ -32,7 +32,7 @@ router.get('/facebook/connect', (req, res) => {
 
   const redirectUri = `${getBaseUrl(req)}/oauth/facebook/callback`;
   // Permissions requested at login. Override with META_SCOPES (comma-separated) to stage an App Review:
-  // e.g. submit comments+posting first, add the ads_* scopes only once they are approved.
+  // Boosting needs ads_management and ads_read too: add the Marketing API use case to the app first, then list them there.
   const defaultScopes = [
     'pages_show_list',          // list the Pages the user manages
     'pages_read_engagement',    // read Page content/comments
@@ -45,8 +45,6 @@ router.get('/facebook/connect', (req, res) => {
     'instagram_basic',          // read the linked Instagram professional account
     'instagram_manage_comments',// reply to / hide Instagram comments
     'instagram_manage_messages',// answer Instagram chats
-    'ads_management',           // create the boost campaign
-    'ads_read',                 // read the user's ad accounts
   ];
   const scope = (process.env.META_SCOPES ? process.env.META_SCOPES.split(',').map((s) => s.trim()).filter(Boolean) : defaultScopes).join(',');
 
@@ -54,7 +52,10 @@ router.get('/facebook/connect', (req, res) => {
     `client_id=${encodeURIComponent(process.env.FACEBOOK_APP_ID)}` +
     `&redirect_uri=${encodeURIComponent(redirectUri)}` +
     `&state=${encodeURIComponent(token)}` +
-    `&scope=${encodeURIComponent(scope)}`;
+    // "Facebook Login for Business" apps keep their permissions in a configuration instead of a scope list.
+    (process.env.META_LOGIN_CONFIG_ID
+      ? `&config_id=${encodeURIComponent(process.env.META_LOGIN_CONFIG_ID)}`
+      : `&scope=${encodeURIComponent(scope)}`);
 
   res.redirect(authUrl);
 });
